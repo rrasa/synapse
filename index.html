@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d1c" />
+    <title>Synapse · Inside Artificial Intelligence</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="#angka"><img src="mark.svg" alt="" />SYNAPSE</a>
+        <nav>
+          <a href="#angka"><i data-lucide="scan-line"></i>Lab Angka</a
+          ><a href="#playground"><i data-lucide="shapes"></i>Playground</a
+          ><a href="#banding"><i data-lucide="columns-2"></i>Bandingkan</a>
+        </nav>
+        <button id="guide"><i data-lucide="book-open"></i>Panduan</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="angka">
+        <div class="heading">
+          <div>
+            <h1>Pengenalan Angka<span>.</span></h1>
+            <p>
+              Gambar satu angka dan lihat bagaimana jaringan saraf membacanya.
+            </p>
+          </div>
+          <div id="status" role="status">Memuat model…</div>
+        </div>
+        <div class="lab">
+          <article class="input">
+            <h2><i data-lucide="pencil-line"></i>Input angka</h2>
+            <div class="drawing">
+              <canvas
+                id="pad"
+                width="336"
+                height="336"
+                aria-label="Gambar satu angka dari 0 sampai 9"
+              ></canvas
+              ><span id="hint" hidden>Gambar di sini</span>
+            </div>
+            <div class="tools">
+              <button
+                id="undo"
+                aria-label="Urungkan goresan"
+                title="Urungkan goresan"
+              >
+                <i data-lucide="undo-2"></i></button
+              ><button id="clear"><i data-lucide="eraser"></i>Hapus</button>
+            </div>
+            <button id="sample" class="cta">
+              <i data-lucide="shuffle"></i>Contoh acak
+            </button>
+          </article>
+          <article class="network">
+            <div class="row">
+              <h2><i data-lucide="network"></i>Jaringan saraf 3D</h2>
+              <div class="tools">
+                <button id="pause" aria-label="Jeda animasi"></button
+                ><button
+                  id="full"
+                  aria-label="Perbesar jaringan"
+                  title="Perbesar"
+                >
+                  <i data-lucide="maximize"></i>
+                </button>
+              </div>
+            </div>
+            <div class="world">
+              <canvas
+                id="graph"
+                tabindex="0"
+                aria-label="Jaringan 3D. Geser atau gunakan tombol panah untuk memutar."
+              ></canvas>
+            </div>
+            <div id="layers"></div>
+            <div class="rotate">
+              <i data-lucide="move"></i>Geser untuk memutar
+            </div>
+          </article>
+          <article class="result">
+            <h2><i data-lucide="scan-eye"></i>Hasil prediksi</h2>
+            <div class="best" aria-live="polite">
+              <b id="answer">–</b>
+              <div>Keyakinan model<strong id="confidence">–</strong></div>
+            </div>
+            <div id="bars"></div>
+          </article>
+        </div>
+        <div class="metrics">
+          <div>
+            <i data-lucide="brain-circuit"></i>
+            <div>Arsitektur<b>MLP · 784 → 64 → 32 → 10</b></div>
+          </div>
+          <div>
+            <i data-lucide="database"></i>
+            <div>Dataset<b>MNIST · 5.000 gambar</b></div>
+          </div>
+          <div>
+            <i data-lucide="crosshair"></i>
+            <div>Akurasi uji<b id="acc">–</b></div>
+          </div>
+          <div>
+            <i data-lucide="zap"></i>
+            <div>Waktu inferensi<b id="ms">–</b></div>
+          </div>
+        </div>
+      </section>
+      <section id="playground" hidden>
+        <div class="heading">
+          <div>
+            <h1>Playground<span>.</span></h1>
+            <p>
+              Tambahkan titik di bidang, ubah laju belajar, lalu amati batas
+              keputusan.
+            </p>
+          </div>
+        </div>
+        <div class="practice">
+          <article>
+            <h2><i data-lucide="sliders-horizontal"></i>Eksperimen</h2>
+            <label
+              >Dataset<select id="pattern">
+                <option>Lingkaran</option>
+                <option>XOR</option>
+                <option>Linear</option>
+                <option>Buat sendiri</option>
+              </select></label
+            >
+            <label
+              >Learning rate<select id="rate">
+                <option>0.01</option>
+                <option>0.1</option>
+                <option selected>0.5</option>
+                <option>1</option>
+                <option>3</option>
+              </select></label
+            >
+            <label>Kelas titik</label>
+            <div class="tools">
+              <button id="blue" aria-pressed="true">Biru A</button
+              ><button id="pink" aria-pressed="false">Pink B</button>
+            </div>
+            <div class="tools">
+              <button id="back">Urungkan</button
+              ><button id="empty">Kosongkan</button>
+            </div>
+            <button id="train" class="cta">Mulai training</button>
+            <div class="tools">
+              <button id="step">+1 epoch</button
+              ><button id="restart">Reset model</button>
+            </div>
+            <p id="message" role="status"></p>
+          </article>
+          <article>
+            <h2>Batas keputusan</h2>
+            <canvas
+              class="plot"
+              id="field"
+              width="480"
+              height="480"
+              aria-label="Klik untuk menambah titik"
+            ></canvas>
+            <p id="counts"></p>
+          </article>
+          <article>
+            <h2>Proses training</h2>
+            <dl></dl>
+            <h3>Loss per epoch</h3>
+            <canvas id="loss" width="480" height="220"></canvas>
+            <p>
+              Setiap epoch memakai seluruh titik. Mengubah data atau learning
+              rate memulai ulang dari bobot awal yang sama.
+            </p>
+            <a class="link" href="#banding">Bandingkan model →</a>
+          </article>
+        </div>
+      </section>
+      <section id="banding" hidden>
+        <div class="heading">
+          <div>
+            <h1>Bandingkan model<span>.</span></h1>
+            <p>
+              Tiga algoritma, satu dataset dari Playground. Seluruh model
+              memakai pembagian data yang sama.
+            </p>
+          </div>
+          <a class="link" href="#playground">Ubah dataset →</a>
+        </div>
+        <div id="compare"></div>
+        <p id="method"></p>
+      </section>
+      <footer>
+        <span>SYNAPSE &nbsp; / &nbsp; Inside Artificial Intelligence</span
+        ><span>Rasya Pratama</span>
+      </footer>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2>Panduan Synapse</h2>
+        <button id="close" aria-label="Tutup"><i data-lucide="x"></i></button>
+      </div>
+      <h3>01 · Lab Angka</h3>
+      <p>
+        Gambar satu angka besar di kotak atau pilih contoh acak. Coretan
+        dipusatkan dan diperkecil menjadi 28 × 28 piksel. Model berjalan di
+        browser tanpa mengirim gambarmu.
+      </p>
+      <p>
+        Visualisasi meringkas aktivasi neuron menjadi beberapa titik per
+        lapisan. Warna terang menandakan aktivasi tinggi. Garis dan partikel
+        menggambarkan arah aliran, bukan besar bobot sebenarnya.
+      </p>
+      <p>
+        Skor softmax bisa tinggi meskipun jawaban keliru. Akurasi uji diukur
+        pada 1.000 gambar MNIST terpisah. Model dilatih selama 32 epoch dengan
+        4.000 gambar asli beserta augmentasi.
+      </p>
+      <h3>02 · Playground</h3>
+      <p>
+        Pilih kelas A atau B, lalu ketuk bidang untuk menambah titik. Latih
+        jaringan kecil dengan 2 input dan 12 neuron tersembunyi. Area berwarna
+        menunjukkan kelas prediksi. Loss mengukur kesalahan model, semakin
+        rendah semakin baik pada data latih.
+      </p>
+      <h3>03 · Bandingkan</h3>
+      <p>
+        Model dilatih ulang untuk menguji kemampuan membaca titik yang
+        disisihkan. Eksperimen dua kelas ini terpisah dari model angka. Data
+        buatanmu bertahan selama halaman ini terbuka.
+      </p>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
